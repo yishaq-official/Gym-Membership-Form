@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="GymMembership/GymMembership.csproj" />
+  <Project Path="GymMembership.API/GymMembership.API.csproj" />
+  <Project Path="GymMembership.Data/GymMembership.Data.csproj" />
+  <Project Path="GymMembership/GymMembership.Desktop.csproj" />
 </Solution>
