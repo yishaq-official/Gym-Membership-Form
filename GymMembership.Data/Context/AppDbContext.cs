@@ -16,6 +16,8 @@ namespace GymMembership.Data.Context
 
         public DbSet<Members> Members { get; set; } = null!;
 
+        public DbSet<FacilityStatus> FacilityStatuses { get; set; } = null!;
+
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
             ApplySaveConventions();
@@ -96,6 +98,12 @@ namespace GymMembership.Data.Context
                 entity.Property(m => m.Gender).HasDefaultValue("Male");
                 entity.Property(m => m.Category).HasDefaultValue("Aerobics");
                 entity.Property(m => m.MonthlyFee).HasPrecision(10, 2);
+            });
+
+            modelBuilder.Entity<FacilityStatus>(entity =>
+            {
+                entity.ToTable("FacilityStatuses");
+                entity.Property(f => f.PeakHours).HasDefaultValue("5:00 PM - 8:00 PM");
             });
         }
     }

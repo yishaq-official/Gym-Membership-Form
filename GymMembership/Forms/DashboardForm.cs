@@ -19,7 +19,7 @@ namespace GymMembership.Forms
         }
 
         /// <summary>
-        /// Loads live counts, revenue in ETB, and recent members from GymMembership.API.
+        /// Loads live counts, revenue in ETB, facility status, and recent members from GymMembership.API.
         /// </summary>
         public async Task LoadDashboardDataAsync()
         {
@@ -37,10 +37,20 @@ namespace GymMembership.Forms
                     : 0;
                 lblActiveSub.Text = $"{activePct}% active subscriber rate";
 
+                lblVisitsValue.Text = summary.TodayVisits.ToString();
+                lblVisitsSub.Text = string.IsNullOrWhiteSpace(summary.PeakHours)
+                    ? "Peak: --"
+                    : $"Peak: {summary.PeakHours}";
+
                 lblRevenueValue.Text = $"{summary.TotalMonthlyRevenue:N0} ETB";
                 lblRevenueSub.Text = "▲ Total active monthly revenue";
 
-                // 2. Recent Member Activity Table
+                // 2. Facility Live Status (Live from SQL Server)
+                lblCapacity.Text = $"👥 Gym Capacity: {summary.CapacityPercentage}% Full";
+                lblTrainers.Text = $"🏃 On Floor: {summary.CurrentVisitors} / {summary.MaxCapacity} Visitors";
+                lblLockers.Text = $"⏳ Expiring (7d): {summary.ExpiringSoonCount} Member(s)";
+
+                // 3. Recent Member Activity Table
                 dgvRecentActivity.Rows.Clear();
                 foreach (var m in summary.RecentMembers)
                 {

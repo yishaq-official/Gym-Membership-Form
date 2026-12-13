@@ -23,5 +23,14 @@ namespace GymMembership.API.Controllers
             var summary = await _dashboardService.GetSummaryAsync(safeCount);
             return Ok(summary);
         }
+
+        [HttpPut("facility")]
+        [ProducesResponseType(typeof(DashboardSummaryDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<DashboardSummaryDto>> UpdateFacilityStatus([FromBody] UpdateFacilityStatusDto request)
+        {
+            var summary = await _dashboardService.UpdateFacilityStatusAsync(request);
+            return Ok(summary);
+        }
     }
 }

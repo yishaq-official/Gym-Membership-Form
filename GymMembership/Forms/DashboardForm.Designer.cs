@@ -131,7 +131,7 @@ namespace GymMembership.Forms
             lblTotalSub.Name = "lblTotalSub";
             lblTotalSub.Size = new Size(115, 13);
             lblTotalSub.TabIndex = 2;
-            lblTotalSub.Text = "▲ +12% from last mo";
+            lblTotalSub.Text = "Loading...";
             // 
             // lblTotalValue
             // 
@@ -142,7 +142,7 @@ namespace GymMembership.Forms
             lblTotalValue.Name = "lblTotalValue";
             lblTotalValue.Size = new Size(77, 32);
             lblTotalValue.TabIndex = 1;
-            lblTotalValue.Text = "1,250";
+            lblTotalValue.Text = "--";
             // 
             // lblTotalTitle
             // 
@@ -176,7 +176,7 @@ namespace GymMembership.Forms
             lblActiveSub.Name = "lblActiveSub";
             lblActiveSub.Size = new Size(116, 13);
             lblActiveSub.TabIndex = 2;
-            lblActiveSub.Text = "84% active subscriber";
+            lblActiveSub.Text = "Loading...";
             // 
             // lblActiveValue
             // 
@@ -187,7 +187,7 @@ namespace GymMembership.Forms
             lblActiveValue.Name = "lblActiveValue";
             lblActiveValue.Size = new Size(77, 32);
             lblActiveValue.TabIndex = 1;
-            lblActiveValue.Text = "1,048";
+            lblActiveValue.Text = "--";
             // 
             // lblActiveTitle
             // 
@@ -221,7 +221,7 @@ namespace GymMembership.Forms
             lblVisitsSub.Name = "lblVisitsSub";
             lblVisitsSub.Size = new Size(127, 13);
             lblVisitsSub.TabIndex = 2;
-            lblVisitsSub.Text = "Peak: 5:00 PM - 8:00 PM";
+            lblVisitsSub.Text = "Loading...";
             // 
             // lblVisitsValue
             // 
@@ -232,7 +232,7 @@ namespace GymMembership.Forms
             lblVisitsValue.Name = "lblVisitsValue";
             lblVisitsValue.Size = new Size(56, 32);
             lblVisitsValue.TabIndex = 1;
-            lblVisitsValue.Text = "162";
+            lblVisitsValue.Text = "--";
             // 
             // lblVisitsTitle
             // 
@@ -266,7 +266,7 @@ namespace GymMembership.Forms
             lblRevenueSub.Name = "lblRevenueSub";
             lblRevenueSub.Size = new Size(107, 13);
             lblRevenueSub.TabIndex = 2;
-            lblRevenueSub.Text = "▲ +8.5% target met";
+            lblRevenueSub.Text = "Loading...";
             // 
             // lblRevenueValue
             // 
@@ -277,7 +277,7 @@ namespace GymMembership.Forms
             lblRevenueValue.Name = "lblRevenueValue";
             lblRevenueValue.Size = new Size(105, 32);
             lblRevenueValue.TabIndex = 1;
-            lblRevenueValue.Text = "$18,450";
+            lblRevenueValue.Text = "-- ETB";
             // 
             // lblRevenueTitle
             // 
@@ -424,7 +424,7 @@ namespace GymMembership.Forms
             lblLockers.Name = "lblLockers";
             lblLockers.Size = new Size(127, 13);
             lblLockers.TabIndex = 3;
-            lblLockers.Text = "🔐 Lockers: 42 Available";
+            lblLockers.Text = "⏳ Expiring (7d): --";
             // 
             // lblTrainers
             // 
@@ -435,7 +435,7 @@ namespace GymMembership.Forms
             lblTrainers.Name = "lblTrainers";
             lblTrainers.Size = new Size(120, 13);
             lblTrainers.TabIndex = 2;
-            lblTrainers.Text = "🏋️ Trainers On Duty: 4";
+            lblTrainers.Text = "🏃 On Floor: -- / --";
             // 
             // lblCapacity
             // 
@@ -446,7 +446,7 @@ namespace GymMembership.Forms
             lblCapacity.Name = "lblCapacity";
             lblCapacity.Size = new Size(139, 13);
             lblCapacity.TabIndex = 1;
-            lblCapacity.Text = "👥 Gym Capacity: 65% Full";
+            lblCapacity.Text = "👥 Gym Capacity: --% Full";
             // 
             // lblStatusCardTitle
             // 

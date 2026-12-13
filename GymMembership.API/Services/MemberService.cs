@@ -82,6 +82,7 @@ namespace GymMembership.API.Services
             };
 
             _context.Members.Add(member);
+            await IncrementTodayVisitsAsync();
             // MemberCode is a computed column; EF reads it back as part of this insert.
             await SaveMemberChangesAsync(phone);
 
@@ -121,6 +122,7 @@ namespace GymMembership.API.Services
             member.RegistrationDate = today;
             member.ExpirationDate = baseDate.AddMonths(months);
 
+            await IncrementTodayVisitsAsync();
             await _context.SaveChangesAsync();
 
             return ToDto(member);
@@ -190,6 +192,18 @@ namespace GymMembership.API.Services
         private static bool IsDuplicatePhoneViolation(DbUpdateException ex) =>
             ex.InnerException is SqlException { Number: 2601 or 2627 } sqlEx
             && sqlEx.Message.Contains(PhoneIndexName, StringComparison.OrdinalIgnoreCase);
+
+        private async Task IncrementTodayVisitsAsync()
+        {
+            var facility = await _context.FacilityStatuses
+                .OrderBy(f => f.Id)
+                .FirstOrDefaultAsync();
+
+            if (facility != null)
+            {
+                facility.TodayVisits += 1;
+            }
+        }
 
         private const string PhoneIndexName = "IX_Members_Phone";
 

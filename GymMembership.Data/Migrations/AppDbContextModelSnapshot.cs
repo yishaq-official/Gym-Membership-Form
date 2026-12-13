@@ -82,6 +82,41 @@ namespace GymMembership.Data.Migrations
                     b.ToTable("Admins", (string)null);
                 });
 
+            modelBuilder.Entity("GymMembership.Data.Entities.FacilityStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CurrentVisitors")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PeakHours")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasDefaultValue("5:00 PM - 8:00 PM");
+
+                    b.Property<int>("TodayVisits")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FacilityStatuses", (string)null);
+                });
+
             modelBuilder.Entity("GymMembership.Data.Entities.Members", b =>
                 {
                     b.Property<int>("Id")

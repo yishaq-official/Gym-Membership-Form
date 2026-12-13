@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using GymMembership.Models;
@@ -151,6 +153,31 @@ namespace GymMembership.Forms
             }
         }
 
+        private async void btnEdit_Click(object? sender, EventArgs e)
+        {
+            if (dgvMembers.SelectedRows.Count == 0 || dgvMembers.SelectedRows[0].Tag is not MemberModel selected)
+            {
+                MessageBox.Show("Please select a member row to edit.", "Edit Member", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using var editDialog = new EditMemberForm(selected);
+            if (editDialog.ShowDialog(this) == DialogResult.OK && editDialog.UpdatedMember != null)
+            {
+                string memberCode = string.IsNullOrWhiteSpace(editDialog.UpdatedMember.MemberCode)
+                    ? $"MEM-{100 + editDialog.UpdatedMember.Id}"
+                    : editDialog.UpdatedMember.MemberCode;
+
+                MessageBox.Show(
+                    $"Member {editDialog.UpdatedMember.FullName} ({memberCode}) updated successfully!",
+                    "Member Updated",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                await LoadMembersDataAsync();
+            }
+        }
+
         private async void btnDelete_Click(object? sender, EventArgs e)
         {
             if (dgvMembers.SelectedRows.Count == 0 || dgvMembers.SelectedRows[0].Tag is not MemberModel selected)
@@ -190,6 +217,71 @@ namespace GymMembership.Forms
             {
                 btnDelete.Enabled = true;
             }
+        }
+
+        private void btnExport_Click(object? sender, EventArgs e)
+        {
+            if (dgvMembers.Rows.Count == 0)
+            {
+                MessageBox.Show("There are no member records to export.", "Export Members", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using var saveDialog = new SaveFileDialog
+            {
+                Title = "Export Members to CSV",
+                Filter = "CSV Files (*.csv)|*.csv|All Files (*.*)|*.*",
+                FileName = $"gym_members_{DateTime.Now:yyyyMMdd_HHmm}.csv",
+                DefaultExt = "csv"
+            };
+
+            if (saveDialog.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            try
+            {
+                var sb = new StringBuilder();
+                sb.AppendLine("MemberCode,FullName,Phone,Gender,Address,Category,MonthlyFeeETB,RegistrationDate,ExpirationDate,Status");
+
+                int exportedCount = 0;
+                foreach (DataGridViewRow row in dgvMembers.Rows)
+                {
+                    if (row.Tag is not MemberModel m) continue;
+
+                    string memberCode = string.IsNullOrWhiteSpace(m.MemberCode) ? $"MEM-{100 + m.Id}" : m.MemberCode;
+                    sb.AppendLine(string.Join(",",
+                        EscapeCsv(memberCode),
+                        EscapeCsv(m.FullName),
+                        EscapeCsv(m.Phone),
+                        EscapeCsv(m.Gender),
+                        EscapeCsv(m.Address),
+                        EscapeCsv(m.Category),
+                        m.MonthlyFee.ToString("0.00"),
+                        m.RegistrationDate.ToString("yyyy-MM-dd"),
+                        m.ExpirationDate.ToString("yyyy-MM-dd"),
+                        EscapeCsv(m.Status)
+                    ));
+                    exportedCount++;
+                }
+
+                File.WriteAllText(saveDialog.FileName, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+
+                MessageBox.Show(
+                    $"Exported {exportedCount} member(s) to:\n{saveDialog.FileName}",
+                    "Export Complete",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to export CSV:\n{ex.Message}", "Export Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private static string EscapeCsv(string? value)
+        {
+            if (string.IsNullOrEmpty(value)) return "\"\"";
+            return $"\"{value.Replace("\"", "\"\"")}\"";
         }
     }
 }

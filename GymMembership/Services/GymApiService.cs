@@ -144,6 +144,19 @@ namespace GymMembership.Services
             return (true, null, created);
         }
 
+        public static async Task<(bool Success, string? Error, MemberModel? Member)> UpdateMemberAsync(int id, UpdateMemberRequest request)
+        {
+            var response = await _http.PutAsJsonAsync($"api/members/{id}", request, _jsonOptions);
+            if (!response.IsSuccessStatusCode)
+            {
+                string error = await ReadErrorMessageAsync(response, "Failed to update member.");
+                return (false, error, null);
+            }
+
+            var updated = await response.Content.ReadFromJsonAsync<MemberModel>(_jsonOptions);
+            return (true, null, updated);
+        }
+
         public static async Task<(bool Success, string? Error, MemberModel? Member)> RenewMemberAsync(int id, int months = 1)
         {
             var response = await _http.PostAsJsonAsync($"api/members/{id}/renew", new RenewMemberRequest { Months = months }, _jsonOptions);

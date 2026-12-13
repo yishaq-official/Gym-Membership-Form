@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GymMembership.API.Services
 {
     /// <summary>
-    /// Seeds initial required records (such as the default administrator) on startup.
+    /// Seeds initial required records (default administrator and facility status) on startup.
     /// </summary>
     public static class DbSeeder
     {
@@ -29,8 +29,22 @@ namespace GymMembership.API.Services
                 };
 
                 defaultAdmin.PasswordHash = passwordHasher.HashPassword(defaultAdmin, "admin123");
-
                 context.Admins.Add(defaultAdmin);
+            }
+
+            if (!await context.FacilityStatuses.AnyAsync())
+            {
+                context.FacilityStatuses.Add(new FacilityStatus
+                {
+                    TodayVisits = 24,
+                    PeakHours = "5:00 PM - 8:00 PM",
+                    MaxCapacity = 100,
+                    CurrentVisitors = 35
+                });
+            }
+
+            if (context.ChangeTracker.HasChanges())
+            {
                 await context.SaveChangesAsync();
             }
         }

@@ -439,6 +439,7 @@ namespace GymMembership.Forms
             btnExport.TabIndex = 3;
             btnExport.Text = "📥 Export";
             btnExport.UseVisualStyleBackColor = false;
+            btnExport.Click += btnExport_Click;
             // 
             // btnDelete
             // 
@@ -472,6 +473,7 @@ namespace GymMembership.Forms
             btnEdit.TabIndex = 1;
             btnEdit.Text = "✏️ Edit";
             btnEdit.UseVisualStyleBackColor = false;
+            btnEdit.Click += btnEdit_Click;
             // 
             // btnRenew
             // 
