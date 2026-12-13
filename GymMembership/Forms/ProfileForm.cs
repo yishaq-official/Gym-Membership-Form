@@ -1,19 +1,19 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using GymMembership.Models;
+using GymMembership.Services;
 
 namespace GymMembership.Forms
 {
     public partial class ProfileForm : Form
     {
-        // Saved state for administrator details
+        // Cached state for the currently loaded admin profile
+        private int _adminId = 1;
         private string _savedFullName = "System Administrator";
         private string _savedUsername = "admin";
         private string _savedEmail = "admin@gym.com";
         private string _savedPhone = "+251 941 111 111";
-
-        // Simulated admin password (matching the default login password)
-        private string _currentPassword = "admin123";
 
         // Track whether we are in View Mode or Edit Mode
         private bool _isEditingProfile = false;
@@ -23,17 +23,47 @@ namespace GymMembership.Forms
             InitializeComponent();
         }
 
-        private void ProfileForm_Load(object sender, EventArgs e)
+        private async void ProfileForm_Load(object sender, EventArgs e)
         {
-            // Load saved admin data into fields
-            DisplayAdminData();
-
             // Start in View Mode (Plain text / Read-only)
             SetProfileEditMode(false);
 
             // Hide password change inputs initially
             pnlPasswordInputs.Visible = false;
             btnOpenPasswordChange.Visible = true;
+
+            _adminId = GymApiService.CurrentAdmin?.Id ?? 1;
+
+            try
+            {
+                var profile = await GymApiService.GetAdminProfileAsync(_adminId);
+                if (profile != null)
+                {
+                    ApplyProfile(profile);
+                }
+                else if (GymApiService.CurrentAdmin != null)
+                {
+                    ApplyProfile(GymApiService.CurrentAdmin);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (GymApiService.CurrentAdmin != null)
+                    ApplyProfile(GymApiService.CurrentAdmin);
+
+                MessageBox.Show(GymApiService.FormatConnectionError(ex), "Profile Load Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
+            DisplayAdminData();
+        }
+
+        private void ApplyProfile(AdminProfile profile)
+        {
+            _adminId = profile.Id;
+            _savedFullName = profile.FullName;
+            _savedUsername = profile.Username;
+            _savedEmail = profile.Email;
+            _savedPhone = profile.Phone;
         }
 
         /// <summary>
@@ -84,7 +114,7 @@ namespace GymMembership.Forms
             }
         }
 
-        private void btnEditProfile_Click(object sender, EventArgs e)
+        private async void btnEditProfile_Click(object sender, EventArgs e)
         {
             // If currently in View Mode, switch to Edit Mode
             if (!_isEditingProfile)
@@ -119,15 +149,40 @@ namespace GymMembership.Forms
                 return;
             }
 
-            // Save the updated values
-            _savedFullName = fullName;
-            _savedEmail = email;
-            _savedPhone = phone;
+            btnEditProfile.Enabled = false;
+            try
+            {
+                var request = new UpdateAdminProfileRequest
+                {
+                    FullName = fullName,
+                    Email = email,
+                    Phone = phone
+                };
 
-            // Return to View Mode
-            SetProfileEditMode(false);
+                var (success, error, updatedProfile) = await GymApiService.UpdateAdminProfileAsync(_adminId, request);
+                if (!success || updatedProfile == null)
+                {
+                    MessageBox.Show(error ?? "Failed to update admin profile.", "Update Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
 
-            MessageBox.Show("Admin profile details updated successfully!", "Profile Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ApplyProfile(updatedProfile);
+                DisplayAdminData();
+                SetProfileEditMode(false);
+
+                MainForm? main = this.FindForm() as MainForm ?? this.ParentForm as MainForm;
+                main?.UpdateUserDisplay();
+
+                MessageBox.Show("Admin profile details updated successfully!", "Profile Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(GymApiService.FormatConnectionError(ex), "Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnEditProfile.Enabled = true;
+            }
         }
 
         private void btnCancelEdit_Click(object sender, EventArgs e)
@@ -160,7 +215,7 @@ namespace GymMembership.Forms
             btnOpenPasswordChange.Visible = true;
         }
 
-        private void btnSavePassword_Click(object sender, EventArgs e)
+        private async void btnSavePassword_Click(object sender, EventArgs e)
         {
             string currentInput = txtCurrentPassword.Text.Trim();
             string newPassword = txtNewPassword.Text.Trim();
@@ -170,14 +225,6 @@ namespace GymMembership.Forms
             if (string.IsNullOrEmpty(currentInput))
             {
                 MessageBox.Show("Please enter your current password.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtCurrentPassword.Focus();
-                return;
-            }
-
-            if (currentInput != _currentPassword)
-            {
-                MessageBox.Show("The current password you entered is incorrect.", "Incorrect Password", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                txtCurrentPassword.Clear();
                 txtCurrentPassword.Focus();
                 return;
             }
@@ -205,17 +252,42 @@ namespace GymMembership.Forms
                 return;
             }
 
-            // Update stored password
-            _currentPassword = newPassword;
+            btnSavePassword.Enabled = false;
+            try
+            {
+                var request = new ChangePasswordRequest
+                {
+                    CurrentPassword = currentInput,
+                    NewPassword = newPassword,
+                    ConfirmPassword = confirmPassword
+                };
 
-            // Clear inputs and close the password section
-            txtCurrentPassword.Clear();
-            txtNewPassword.Clear();
-            txtConfirmPassword.Clear();
-            pnlPasswordInputs.Visible = false;
-            btnOpenPasswordChange.Visible = true;
+                var (success, error) = await GymApiService.ChangePasswordAsync(_adminId, request);
+                if (!success)
+                {
+                    MessageBox.Show(error ?? "Failed to update password.", "Password Update Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    txtCurrentPassword.Clear();
+                    txtCurrentPassword.Focus();
+                    return;
+                }
 
-            MessageBox.Show("Password updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                // Clear inputs and close the password section
+                txtCurrentPassword.Clear();
+                txtNewPassword.Clear();
+                txtConfirmPassword.Clear();
+                pnlPasswordInputs.Visible = false;
+                btnOpenPasswordChange.Visible = true;
+
+                MessageBox.Show("Password updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(GymApiService.FormatConnectionError(ex), "Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnSavePassword.Enabled = true;
+            }
         }
 
         private void chkShowPassword_CheckedChanged(object sender, EventArgs e)

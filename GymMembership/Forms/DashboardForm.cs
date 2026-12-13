@@ -1,11 +1,7 @@
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
-using GymMembership.Data;
+using GymMembership.Services;
 
 namespace GymMembership.Forms
 {
@@ -14,44 +10,57 @@ namespace GymMembership.Forms
         public DashboardForm()
         {
             InitializeComponent();
-            LoadDashboardData();
+            this.Load += DashboardForm_Load;
+        }
+
+        private async void DashboardForm_Load(object? sender, EventArgs e)
+        {
+            await LoadDashboardDataAsync();
         }
 
         /// <summary>
-        /// Reads live counts, revenue in ETB, and recent members from central DataStore.
+        /// Loads live counts, revenue in ETB, and recent members from GymMembership.API.
         /// </summary>
-        public void LoadDashboardData()
+        public async Task LoadDashboardDataAsync()
         {
-            // 1. KPI Cards (Live from DataStore)
-            lblTotalValue.Text = DataStore.TotalMembersCount.ToString();
-            lblTotalSub.Text = $"{DataStore.ActiveMembersCount} Active / {DataStore.ExpiredMembersCount} Expired";
-
-            lblActiveValue.Text = DataStore.ActiveMembersCount.ToString();
-            int activePct = DataStore.TotalMembersCount > 0
-                ? (DataStore.ActiveMembersCount * 100 / DataStore.TotalMembersCount)
-                : 0;
-            lblActiveSub.Text = $"{activePct}% active subscriber rate";
-
-            lblRevenueValue.Text = $"{DataStore.TotalMonthlyRevenue:N0} ETB";
-            lblRevenueSub.Text = "▲ Total active monthly revenue";
-
-            // 2. Recent Member Activity Table (Live from DataStore)
-            dgvRecentActivity.Rows.Clear();
-            var members = DataStore.GetAll();
-
-            foreach (var m in members)
+            try
             {
-                string statusDisplay = m.IsActive ? "🟢 Active" : "🔴 Expired";
-                string dateDisplay = m.RegistrationDate.ToString("dd MMM yyyy");
-                string planDisplay = $"{m.Category} ({m.MonthlyFee:0} ETB)";
+                var summary = await GymApiService.GetDashboardSummaryAsync(recentCount: 10);
 
-                dgvRecentActivity.Rows.Add(
-                    m.Id,
-                    m.FullName,
-                    planDisplay,
-                    dateDisplay,
-                    statusDisplay
-                );
+                // 1. KPI Cards (Live from API / SQL Server)
+                lblTotalValue.Text = summary.TotalMembersCount.ToString();
+                lblTotalSub.Text = $"{summary.ActiveMembersCount} Active / {summary.ExpiredMembersCount} Expired";
+
+                lblActiveValue.Text = summary.ActiveMembersCount.ToString();
+                int activePct = summary.TotalMembersCount > 0
+                    ? (summary.ActiveMembersCount * 100 / summary.TotalMembersCount)
+                    : 0;
+                lblActiveSub.Text = $"{activePct}% active subscriber rate";
+
+                lblRevenueValue.Text = $"{summary.TotalMonthlyRevenue:N0} ETB";
+                lblRevenueSub.Text = "▲ Total active monthly revenue";
+
+                // 2. Recent Member Activity Table
+                dgvRecentActivity.Rows.Clear();
+                foreach (var m in summary.RecentMembers)
+                {
+                    string memberCode = string.IsNullOrWhiteSpace(m.MemberCode) ? $"MEM-{100 + m.Id}" : m.MemberCode;
+                    string statusDisplay = m.IsActive ? "🟢 Active" : "🔴 Expired";
+                    string dateDisplay = m.RegistrationDate.ToString("dd MMM yyyy");
+                    string planDisplay = $"{m.Category} ({m.MonthlyFee:0} ETB)";
+
+                    dgvRecentActivity.Rows.Add(
+                        memberCode,
+                        m.FullName,
+                        planDisplay,
+                        dateDisplay,
+                        statusDisplay
+                    );
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(GymApiService.FormatConnectionError(ex), "Dashboard Load Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

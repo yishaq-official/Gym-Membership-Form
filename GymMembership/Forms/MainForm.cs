@@ -1,12 +1,8 @@
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 using GymMembership;
+using GymMembership.Services;
 
 namespace GymMembership.Forms
 {
@@ -17,8 +13,21 @@ namespace GymMembership.Forms
         public MainForm()
         {
             InitializeComponent();
+            UpdateUserDisplay();
             // Load DashboardForm as default view on startup
             LoadForm(new DashboardForm());
+        }
+
+        public void UpdateUserDisplay()
+        {
+            if (GymApiService.CurrentAdmin != null)
+            {
+                lblUserInfo.Text = $"👤  {GymApiService.CurrentAdmin.FullName}";
+            }
+            else
+            {
+                lblUserInfo.Text = "👤  Admin Portal";
+            }
         }
 
         public void LoadForm(Form childForm)
@@ -80,6 +89,7 @@ namespace GymMembership.Forms
             if (result == DialogResult.Yes)
             {
                 _isLoggingOut = true;
+                GymApiService.Logout();
 
                 LoginForm? loginForm = Application.OpenForms.OfType<LoginForm>().FirstOrDefault();
                 if (loginForm != null)

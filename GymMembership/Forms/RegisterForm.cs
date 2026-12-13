@@ -1,11 +1,7 @@
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
-using GymMembership.Data;
+using GymMembership.Models;
+using GymMembership.Services;
 
 namespace GymMembership.Forms
 {
@@ -39,7 +35,7 @@ namespace GymMembership.Forms
         private void UpdateFeeDisplay()
         {
             string category = GetSelectedCategory();
-            decimal fee = DataStore.GetFeeByCategory(category);
+            decimal fee = GymApiService.GetFeeByCategory(category);
             lblFeeValue.Text = $"{fee:0} ETB";
         }
 
@@ -56,7 +52,7 @@ namespace GymMembership.Forms
             return "Aerobics";
         }
 
-        private void btnRegister_Click(object? sender, EventArgs e)
+        private async void btnRegister_Click(object? sender, EventArgs e)
         {
             string fullName = txtName.Text.Trim();
             string phone = txtPhone.Text.Trim();
@@ -76,50 +72,65 @@ namespace GymMembership.Forms
                 return;
             }
 
-            // 2. Prepare member data
+            // 2. Prepare member request
             string category = GetSelectedCategory();
-            decimal fee = DataStore.GetFeeByCategory(category);
             DateTime startDate = dtpStartDate.Value.Date;
-            DateTime expireDate = startDate.AddMonths(1);
 
-            var newMember = new Member
+            var request = new CreateMemberRequest
             {
                 FullName = fullName,
                 Phone = phone,
                 Category = category,
-                MonthlyFee = fee,
                 Gender = cmbGender.SelectedItem?.ToString() ?? "Male",
                 Address = txtAddress.Text.Trim(),
-                RegistrationDate = startDate,
-                ExpirationDate = expireDate
+                RegistrationDate = startDate
             };
 
-            // 3. Save to central DataStore
-            DataStore.AddMember(newMember);
-
-            // 4. Prompt user to view in Members list or continue registering
-            DialogResult choice = MessageBox.Show(
-                $"Member registered and activated successfully!\n\n" +
-                $"• Member ID: {newMember.Id}\n" +
-                $"• Name: {newMember.FullName}\n" +
-                $"• Phone: {newMember.Phone}\n" +
-                $"• Category: {newMember.Category} ({newMember.MonthlyFee:0} ETB)\n" +
-                $"• Start Date: {newMember.RegistrationDate:dd MMM yyyy}\n" +
-                $"• Expiration Date: {newMember.ExpirationDate:dd MMM yyyy}\n" +
-                $"• Status: 🟢 Active\n\n" +
-                $"Would you like to open the Members list now to view the new record?",
-                "Registration Successful",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Information);
-
-            if (choice == DialogResult.Yes)
+            // 3. Save to API / SQL Server
+            btnRegister.Enabled = false;
+            try
             {
-                MainForm? main = this.FindForm() as MainForm ?? this.ParentForm as MainForm;
-                main?.LoadForm(new MembershipForm());
+                var (success, error, newMember) = await GymApiService.CreateMemberAsync(request);
+                if (!success || newMember == null)
+                {
+                    MessageBox.Show(error ?? "Unable to register member.", "Registration Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                string memberCode = string.IsNullOrWhiteSpace(newMember.MemberCode) ? $"MEM-{100 + newMember.Id}" : newMember.MemberCode;
+
+                // 4. Prompt user to view in Members list or continue registering
+                DialogResult choice = MessageBox.Show(
+                    $"Member registered and activated successfully!\n\n" +
+                    $"• Member ID: {memberCode}\n" +
+                    $"• Name: {newMember.FullName}\n" +
+                    $"• Phone: {newMember.Phone}\n" +
+                    $"• Category: {newMember.Category} ({newMember.MonthlyFee:0} ETB)\n" +
+                    $"• Start Date: {newMember.RegistrationDate:dd MMM yyyy}\n" +
+                    $"• Expiration Date: {newMember.ExpirationDate:dd MMM yyyy}\n" +
+                    $"• Status: 🟢 Active\n\n" +
+                    $"Would you like to open the Members list now to view the new record?",
+                    "Registration Successful",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information);
+
+                if (choice == DialogResult.Yes)
+                {
+                    MainForm? main = this.FindForm() as MainForm ?? this.ParentForm as MainForm;
+                    main?.LoadForm(new MembershipForm());
+                }
+                else
+                {
+                    ClearForm();
+                }
             }
-            else
+            catch (Exception ex)
             {
-                ClearForm();
+                MessageBox.Show(GymApiService.FormatConnectionError(ex), "Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnRegister.Enabled = true;
             }
         }
 
