@@ -49,7 +49,7 @@ namespace GymMembership.Forms
             // 
             // panelHeader
             // 
-            panelHeader.BackColor = Color.FromArgb(24, 30, 44);
+            panelHeader.BackColor = Color.FromArgb(224, 224, 224);
             panelHeader.Controls.Add(lblUserInfo);
             panelHeader.Controls.Add(lblHeaderSubtitle);
             panelHeader.Controls.Add(lblHeaderTitle);
@@ -63,7 +63,7 @@ namespace GymMembership.Forms
             // 
             lblUserInfo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblUserInfo.AutoSize = true;
-            lblUserInfo.BackColor = Color.FromArgb(37, 45, 63);
+            lblUserInfo.BackColor = Color.Gray;
             lblUserInfo.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             lblUserInfo.ForeColor = Color.White;
             lblUserInfo.Location = new Point(940, 24);
@@ -77,7 +77,7 @@ namespace GymMembership.Forms
             // 
             lblHeaderSubtitle.AutoSize = true;
             lblHeaderSubtitle.Font = new Font("Segoe UI", 8.5F);
-            lblHeaderSubtitle.ForeColor = Color.FromArgb(148, 163, 184);
+            lblHeaderSubtitle.ForeColor = Color.FromArgb(64, 64, 64);
             lblHeaderSubtitle.Location = new Point(22, 42);
             lblHeaderSubtitle.Name = "lblHeaderSubtitle";
             lblHeaderSubtitle.Size = new Size(212, 15);
@@ -88,7 +88,7 @@ namespace GymMembership.Forms
             // 
             lblHeaderTitle.AutoSize = true;
             lblHeaderTitle.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
-            lblHeaderTitle.ForeColor = Color.White;
+            lblHeaderTitle.ForeColor = Color.Black;
             lblHeaderTitle.Location = new Point(20, 16);
             lblHeaderTitle.Name = "lblHeaderTitle";
             lblHeaderTitle.Size = new Size(80, 25);
@@ -131,7 +131,7 @@ namespace GymMembership.Forms
             // 
             // panelSidebar
             // 
-            panelSidebar.BackColor = Color.FromArgb(30, 37, 54);
+            panelSidebar.BackColor = Color.FromArgb(224, 224, 224);
             panelSidebar.Controls.Add(btnLogout);
             panelSidebar.Controls.Add(btnProfile);
             panelSidebar.Controls.Add(btnRegistration);
@@ -163,12 +163,13 @@ namespace GymMembership.Forms
             // 
             // btnProfile
             // 
+            btnProfile.BackColor = Color.Silver;
             btnProfile.Cursor = Cursors.Hand;
             btnProfile.Dock = DockStyle.Top;
             btnProfile.FlatAppearance.BorderSize = 0;
             btnProfile.FlatStyle = FlatStyle.Flat;
             btnProfile.Font = new Font("Segoe UI", 10F);
-            btnProfile.ForeColor = Color.FromArgb(203, 213, 225);
+            btnProfile.ForeColor = Color.Black;
             btnProfile.Location = new Point(0, 150);
             btnProfile.Name = "btnProfile";
             btnProfile.Padding = new Padding(18, 0, 0, 0);
@@ -176,17 +177,18 @@ namespace GymMembership.Forms
             btnProfile.TabIndex = 3;
             btnProfile.Text = "👤   Profile";
             btnProfile.TextAlign = ContentAlignment.MiddleLeft;
-            btnProfile.UseVisualStyleBackColor = true;
+            btnProfile.UseVisualStyleBackColor = false;
             btnProfile.Click += btnProfile_Click;
             // 
             // btnRegistration
             // 
+            btnRegistration.BackColor = Color.Silver;
             btnRegistration.Cursor = Cursors.Hand;
             btnRegistration.Dock = DockStyle.Top;
             btnRegistration.FlatAppearance.BorderSize = 0;
             btnRegistration.FlatStyle = FlatStyle.Flat;
             btnRegistration.Font = new Font("Segoe UI", 10F);
-            btnRegistration.ForeColor = Color.FromArgb(203, 213, 225);
+            btnRegistration.ForeColor = Color.Black;
             btnRegistration.Location = new Point(0, 100);
             btnRegistration.Name = "btnRegistration";
             btnRegistration.Padding = new Padding(18, 0, 0, 0);
@@ -194,17 +196,18 @@ namespace GymMembership.Forms
             btnRegistration.TabIndex = 2;
             btnRegistration.Text = "📝   Registration";
             btnRegistration.TextAlign = ContentAlignment.MiddleLeft;
-            btnRegistration.UseVisualStyleBackColor = true;
+            btnRegistration.UseVisualStyleBackColor = false;
             btnRegistration.Click += btnRegistration_Click;
             // 
             // btnMembers
             // 
+            btnMembers.BackColor = Color.Silver;
             btnMembers.Cursor = Cursors.Hand;
             btnMembers.Dock = DockStyle.Top;
             btnMembers.FlatAppearance.BorderSize = 0;
             btnMembers.FlatStyle = FlatStyle.Flat;
             btnMembers.Font = new Font("Segoe UI", 10F);
-            btnMembers.ForeColor = Color.FromArgb(203, 213, 225);
+            btnMembers.ForeColor = Color.Black;
             btnMembers.Location = new Point(0, 50);
             btnMembers.Name = "btnMembers";
             btnMembers.Padding = new Padding(18, 0, 0, 0);
@@ -212,17 +215,18 @@ namespace GymMembership.Forms
             btnMembers.TabIndex = 1;
             btnMembers.Text = "👥   Members";
             btnMembers.TextAlign = ContentAlignment.MiddleLeft;
-            btnMembers.UseVisualStyleBackColor = true;
+            btnMembers.UseVisualStyleBackColor = false;
             btnMembers.Click += btnMembers_Click_1;
             // 
             // btnDashboard
             // 
+            btnDashboard.BackColor = Color.Silver;
             btnDashboard.Cursor = Cursors.Hand;
             btnDashboard.Dock = DockStyle.Top;
             btnDashboard.FlatAppearance.BorderSize = 0;
             btnDashboard.FlatStyle = FlatStyle.Flat;
             btnDashboard.Font = new Font("Segoe UI", 10F);
-            btnDashboard.ForeColor = Color.FromArgb(203, 213, 225);
+            btnDashboard.ForeColor = Color.Black;
             btnDashboard.Location = new Point(0, 0);
             btnDashboard.Name = "btnDashboard";
             btnDashboard.Padding = new Padding(18, 0, 0, 0);
@@ -230,7 +234,7 @@ namespace GymMembership.Forms
             btnDashboard.TabIndex = 0;
             btnDashboard.Text = "📊   Dashboard";
             btnDashboard.TextAlign = ContentAlignment.MiddleLeft;
-            btnDashboard.UseVisualStyleBackColor = true;
+            btnDashboard.UseVisualStyleBackColor = false;
             btnDashboard.Click += btnDashboard_Click;
             // 
             // panelContent

@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "GymMembership.API\\GymMembership.API.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "GymMembership\\GymMembership.Desktop.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

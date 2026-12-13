@@ -64,7 +64,7 @@ namespace GymMembership.Forms
             // 
             // panelHeader
             // 
-            panelHeader.BackColor = SystemColors.ActiveCaption;
+            panelHeader.BackColor = Color.Silver;
             panelHeader.Controls.Add(lblSubtitle);
             panelHeader.Controls.Add(lblTitle);
             panelHeader.Dock = DockStyle.Top;
@@ -97,7 +97,7 @@ namespace GymMembership.Forms
             // 
             // grpPersonalInfo
             // 
-            grpPersonalInfo.BackColor = SystemColors.ActiveBorder;
+            grpPersonalInfo.BackColor = SystemColors.ControlLight;
             grpPersonalInfo.Controls.Add(btnCancelEdit);
             grpPersonalInfo.Controls.Add(btnEditProfile);
             grpPersonalInfo.Controls.Add(txtPhone);
@@ -109,6 +109,7 @@ namespace GymMembership.Forms
             grpPersonalInfo.Controls.Add(txtFullName);
             grpPersonalInfo.Controls.Add(lblFullName);
             grpPersonalInfo.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            grpPersonalInfo.ForeColor = SystemColors.ActiveCaptionText;
             grpPersonalInfo.Location = new Point(24, 75);
             grpPersonalInfo.Name = "grpPersonalInfo";
             grpPersonalInfo.Size = new Size(636, 185);
@@ -119,6 +120,7 @@ namespace GymMembership.Forms
             // btnCancelEdit
             // 
             btnCancelEdit.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnCancelEdit.ForeColor = SystemColors.ActiveCaptionText;
             btnCancelEdit.Location = new Point(460, 95);
             btnCancelEdit.Name = "btnCancelEdit";
             btnCancelEdit.Size = new Size(150, 30);
@@ -155,6 +157,7 @@ namespace GymMembership.Forms
             // 
             lblPhone.AutoSize = true;
             lblPhone.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblPhone.ForeColor = SystemColors.ActiveCaptionText;
             lblPhone.Location = new Point(20, 140);
             lblPhone.Name = "lblPhone";
             lblPhone.Size = new Size(91, 15);
@@ -175,6 +178,7 @@ namespace GymMembership.Forms
             // 
             lblEmail.AutoSize = true;
             lblEmail.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblEmail.ForeColor = SystemColors.ActiveCaptionText;
             lblEmail.Location = new Point(20, 104);
             lblEmail.Name = "lblEmail";
             lblEmail.Size = new Size(84, 15);
@@ -195,6 +199,7 @@ namespace GymMembership.Forms
             // 
             lblUsername.AutoSize = true;
             lblUsername.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblUsername.ForeColor = SystemColors.ActiveCaptionText;
             lblUsername.Location = new Point(20, 68);
             lblUsername.Name = "lblUsername";
             lblUsername.Size = new Size(63, 15);
@@ -215,6 +220,7 @@ namespace GymMembership.Forms
             // 
             lblFullName.AutoSize = true;
             lblFullName.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblFullName.ForeColor = SystemColors.ActiveCaptionText;
             lblFullName.Location = new Point(20, 32);
             lblFullName.Name = "lblFullName";
             lblFullName.Size = new Size(64, 15);
@@ -223,7 +229,7 @@ namespace GymMembership.Forms
             // 
             // grpSecurity
             // 
-            grpSecurity.BackColor = SystemColors.ActiveBorder;
+            grpSecurity.BackColor = SystemColors.ControlLight;
             grpSecurity.Controls.Add(btnOpenPasswordChange);
             grpSecurity.Controls.Add(lblPasswordDisplay);
             grpSecurity.Controls.Add(pnlPasswordInputs);
@@ -260,7 +266,7 @@ namespace GymMembership.Forms
             // 
             // pnlPasswordInputs
             // 
-            pnlPasswordInputs.BackColor = SystemColors.ActiveBorder;
+            pnlPasswordInputs.BackColor = SystemColors.ControlLight;
             pnlPasswordInputs.Controls.Add(btnCancelPassword);
             pnlPasswordInputs.Controls.Add(btnSavePassword);
             pnlPasswordInputs.Controls.Add(chkShowPassword);
@@ -384,7 +390,7 @@ namespace GymMembership.Forms
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = SystemColors.ActiveBorder;
+            BackColor = SystemColors.ControlLight;
             ClientSize = new Size(684, 560);
             Controls.Add(btnClose);
             Controls.Add(grpSecurity);
