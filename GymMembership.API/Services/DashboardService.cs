@@ -46,17 +46,6 @@ namespace GymMembership.API.Services
                 ? Math.Clamp(currentVisitors * 100 / maxCapacity, 0, 100)
                 : 0;
 
-            var facility = await _context.FacilityStatuses
-                .AsNoTracking()
-                .OrderBy(f => f.Id)
-                .FirstOrDefaultAsync();
-
-            int maxCapacity = facility?.MaxCapacity ?? 100;
-            int currentVisitors = facility?.CurrentVisitors ?? 0;
-            int capacityPct = maxCapacity > 0
-                ? Math.Clamp(currentVisitors * 100 / maxCapacity, 0, 100)
-                : 0;
-
             return new DashboardSummaryDto
             {
                 TotalMembersCount = totalCount,
@@ -69,35 +58,8 @@ namespace GymMembership.API.Services
                 CapacityPercentage = capacityPct,
                 CurrentVisitors = currentVisitors,
                 MaxCapacity = maxCapacity,
-                TodayVisits = facility?.TodayVisits ?? 0,
-                PeakHours = facility?.PeakHours ?? "5:00 PM - 8:00 PM",
-                CapacityPercentage = capacityPct,
-                CurrentVisitors = currentVisitors,
-                MaxCapacity = maxCapacity,
                 RecentMembers = recentMembers.Select(MemberService.ToDto).ToList()
             };
-        }
-
-        public async Task<DashboardSummaryDto> UpdateFacilityStatusAsync(UpdateFacilityStatusDto request)
-        {
-            var facility = await _context.FacilityStatuses
-                .OrderBy(f => f.Id)
-                .FirstOrDefaultAsync();
-
-            if (facility == null)
-            {
-                facility = new FacilityStatus();
-                _context.FacilityStatuses.Add(facility);
-            }
-
-            facility.TodayVisits = request.TodayVisits;
-            facility.PeakHours = request.PeakHours.Trim();
-            facility.MaxCapacity = request.MaxCapacity;
-            facility.CurrentVisitors = Math.Min(request.CurrentVisitors, request.MaxCapacity);
-
-            await _context.SaveChangesAsync();
-
-            return await GetSummaryAsync();
         }
 
         public async Task<DashboardSummaryDto> UpdateFacilityStatusAsync(UpdateFacilityStatusDto request)
